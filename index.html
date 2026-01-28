@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMS Mental Health Assessment Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004d99;
+            --secondary: #2d5f8d;
+            --accent: #00a86b;
+            --danger: #dc3545;
+            --warning: #ff9500;
+            --bg-main: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            border-left: 6px solid var(--primary);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            text-align: center;
+            max-width: 600px;
+            margin: 4rem auto;
+        }
+
+        .welcome-screen h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .welcome-screen p {
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            line-height: 1.8;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid var(--warning);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .warning-box h3 {
+            color: #856404;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .warning-box p {
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+            font-family: 'DM Sans', sans-serif;
+            margin-top: 1rem;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.4);
+        }
+
+        .home-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .home-btn:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(0, 102, 204, 0.1) 100%);
+            transform: translateY(-1px);
+        }
+
+        /* Assessment Screen */
+        .assessment-screen {
+            display: none;
+        }
+
+        .assessment-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .questions-panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .progress-bar {
+            background: var(--border);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .question-prompts {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(0, 102, 204, 0.08) 100%);
+            border-left: 3px solid var(--primary);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            border-radius: 6px;
+        }
+
+        .prompt-item {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 0.4rem;
+        }
+
+        .prompt-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .answer-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+            line-height: 1.6;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 0.85rem 1.5rem;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .nav-btn.primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 2rem;
+            align-self: flex-start;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .report-btn {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.75rem;
+            font-family: 'DM Sans', sans-serif;
+            text-align: left;
+            position: relative;
+            padding-left: 2.5rem;
+        }
+
+        .report-btn::before {
+            content: '📋';
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .report-btn.phone::before {
+            content: '📞';
+        }
+
+        .report-btn.document::before {
+            content: '📄';
+        }
+
+        .report-btn:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(0, 102, 204, 0.1) 100%);
+            transform: translateX(4px);
+        }
+
+        .section-nav-btn {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.75rem;
+            font-family: 'DM Sans', sans-serif;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .section-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+
+        .section-nav-btn:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(0, 102, 204, 0.1) 100%);
+            transform: translateX(4px);
+        }
+
+        .section-nav-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.1) 0%, rgba(0, 102, 204, 0.15) 100%);
+        }
+
+        .question-nav {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .question-nav-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+        }
+
+        .question-nav-item:hover {
+            background: var(--bg-main);
+        }
+
+        .question-nav-item.active {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.1) 0%, rgba(0, 102, 204, 0.15) 100%);
+            border-color: var(--primary);
+        }
+
+        .question-nav-item.answered {
+            background: rgba(0, 168, 107, 0.1);
+            border-color: var(--accent);
+        }
+
+        .question-nav-item.answered::after {
+            content: ' ✓';
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .report-content {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            background: var(--bg-main);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .copy-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            margin-right: 0.75rem;
+        }
+
+        .copy-btn:hover {
+            background: #008f5b;
+            transform: translateY(-1px);
+        }
+
+        .download-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .download-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .assessment-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .sidebar-card {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .welcome-screen {
+                padding: 2rem;
+                margin: 2rem auto;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>🚑 EMS Mental Health Assessment</h1>
+                    <p>Structured Pre-Hospital Mental Health Evaluation Tool</p>
+                </div>
+                <button id="homeBtn" class="home-btn" onclick="goHome()" style="display: none;">
+                    <span style="font-size: 1.2rem;">🏠</span>
+                    <span>Home</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="welcome-screen">
+            <h2>EMS Mental Health Assessment Tool</h2>
+            <p><strong>Comprehensive 4-Section Assessment Framework</strong></p>
+            <p>This structured assessment tool guides you through a complete mental health evaluation for pre-hospital care, from initial safety assessment to extended psychiatric evaluation.</p>
+            
+            <div style="text-align: left; margin: 1.5rem 0; padding: 1rem; background: var(--bg-main); border-radius: 8px;">
+                <p style="margin-bottom: 0.5rem;"><strong>📋 Section 1: Initial Assessment</strong> - 26 questions covering history, safety, harm risk, social context, and medical history</p>
+                <p style="margin-bottom: 0.5rem;"><strong>🧠 Section 2: Capacity Assessment</strong> - 4-pillar capacity examination (Understand, Appreciate, Reason, Communicate)</p>
+                <p style="margin-bottom: 0.5rem;"><strong>👁️ Section 3: Clinical Observations</strong> - 9 medic observations for documentation</p>
+                <p style="margin-bottom: 0;"><strong>🔍 Section 4: Extended Assessment</strong> - 28 questions on psychiatric history, mood, anxiety, psychosis, and mania screening</p>
+            </div>
+            
+            <div class="warning-box">
+                <h3>⚠️ Data Privacy Notice</h3>
+                <p><strong>NO DATA IS SAVED.</strong> All information is temporary and will be permanently lost when you close this page or navigate away. This ensures patient confidentiality. Generate and save your reports before closing.</p>
+            </div>
+
+            <button class="start-btn" onclick="startAssessment()">Start Assessment</button>
+        </div>
+
+        <!-- Assessment Screen -->
+        <div id="assessmentScreen" class="assessment-screen">
+            <div class="assessment-layout">
+                <div class="questions-panel">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+
+                    <div id="questionsContainer"></div>
+
+                    <div class="navigation-buttons">
+                        <button id="prevBtn" class="nav-btn" onclick="previousQuestion()" disabled>← Previous</button>
+                        <button id="nextBtn" class="nav-btn primary" onclick="nextQuestion()">Next →</button>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="sidebar-card">
+                        <h3>Jump to Section</h3>
+                        <button class="section-nav-btn" onclick="goToSection(0)">
+                            <span class="section-number">1</span>
+                            <span class="section-name">Initial Assessment</span>
+                        </button>
+                        <button class="section-nav-btn" onclick="goToSection(1)">
+                            <span class="section-number">2</span>
+                            <span class="section-name">Capacity Assessment</span>
+                        </button>
+                        <button class="section-nav-btn" onclick="goToSection(2)">
+                            <span class="section-number">3</span>
+                            <span class="section-name">Clinical Observations</span>
+                        </button>
+                        <button class="section-nav-btn" onclick="goToSection(3)">
+                            <span class="section-number">4</span>
+                            <span class="section-name">Extended Assessment</span>
+                        </button>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h3>Generate Reports</h3>
+                        <button class="report-btn phone" onclick="generateReport('phone')">Phone Triage Report</button>
+                        <button class="report-btn" onclick="generateReport('narrative')">ePCR Narrative</button>
+                        <button class="report-btn document" onclick="generateReport('detailed')">Detailed Hospital Report</button>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h3>Quick Navigation</h3>
+                        <div id="questionNav" class="question-nav"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="reportTitle"></h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="reportContent" class="report-content"></div>
+            <div>
+                <button class="copy-btn" onclick="copyReport()">Copy to Clipboard</button>
+                <button class="download-btn" onclick="downloadReport()">Download Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SECTION 1: INITIAL ASSESSMENT
+        const section1Questions = [
+            // History
+            {
+                main: "Can you tell me what's been happening today in your own words?",
+                prompts: [
+                    "What led to us being called?",
+                    "What were you feeling right before things escalated?"
+                ]
+            },
+            {
+                main: "Do you feel safe right now?",
+                prompts: [
+                    "Safe in your surroundings?",
+                    "Safe around the people here?",
+                    "Safe with yourself?"
+                ]
+            },
+            // Suicide / Harm Risk
+            {
+                main: "Is there anything here or with you that could make the situation unsafe?",
+                prompts: [
+                    "Anything worrying in the environment?",
+                    "Anything someone else is holding?",
+                    "Anything that could be used to hurt yourself or anyone else?",
+                    "Anything sharp, medications, tools, objects around you?",
+                    "Anything at home you're worried about?"
+                ]
+            },
+            {
+                main: "Have you been having any thoughts about hurting yourself?",
+                prompts: [
+                    "Thoughts like wanting to escape, disappear, give up?",
+                    "Even vague thoughts count, has anything like that happened?",
+                    "IF YES → What kind of thoughts have you been having? (Hopelessness, being overwhelmed, feeling trapped, feeling like others might be better off)"
+                ]
+            },
+            {
+                main: "Have you been having any thoughts about hurting others?",
+                prompts: [
+                    "Anyone specific?",
+                    "Any conflict recently?",
+                    "Have you felt angry at someone to the point where you worried you might lose control?",
+                    "Is there anyone you've been avoiding because you're afraid you might react badly?",
+                    "When you get angry, do you find it hard to calm down?",
+                    "IF YES → Can you tell me a bit about this? (How many times, when - dates/time periods and time span from first to last occurrence, how far did things go before someone intervened or you stopped?)"
+                ]
+            },
+            {
+                main: "Have you ever tried to hurt yourself or others in the past?",
+                prompts: [
+                    "Themselves or others or both?",
+                    "Recently, or a long time ago?",
+                    "Was it a one-time thing or has it happened a few times?",
+                    "Even very small steps or preparations count.",
+                    "'Recently' can mean over days, weeks, or today."
+                ]
+            },
+            {
+                main: "Have you had thoughts about ending your life today?",
+                prompts: [
+                    "Today specifically?",
+                    "When did it start?"
+                ]
+            },
+            {
+                main: "Do you feel like you might act on these thoughts right now/today?",
+                prompts: [
+                    "Do you feel in control of these thoughts?",
+                    "Are the thoughts getting stronger?"
+                ]
+            },
+            {
+                main: "If yes: Do you have a plan in place to act on these thoughts right now/today?",
+                prompts: [
+                    "What is the plan?",
+                    "Do you have access to anything that you feel might increase your risk right now?"
+                ]
+            },
+            {
+                main: "What has helped you stop acting on these thoughts so far today?",
+                prompts: [
+                    "Anyone you reached out to?",
+                    "Anything that's kept you grounded?",
+                    "Anything that stopped you earlier?"
+                ]
+            },
+            {
+                main: "What protective processes/factors have you got in place to keep you safe?",
+                prompts: [
+                    "Social support?",
+                    "Pets?",
+                    "Responsibilities (work, kids)?",
+                    "Engagement with mental health services?"
+                ]
+            },
+            // Social / Life Context
+            {
+                main: "What do you do for work or school?",
+                prompts: [
+                    "Any stress there recently?",
+                    "Any big deadlines, exams, conflicts?"
+                ]
+            },
+            {
+                main: "Are there any new stressors or recent changes in life?",
+                prompts: [
+                    "Upcoming exams, deadlines, conflicts?",
+                    "New relationships, relationship breakdown?",
+                    "New/lost employment?",
+                    "Babies/Children?"
+                ]
+            },
+            {
+                main: "Where do you live and who do you live with?",
+                prompts: [
+                    "Alone? Partner? Family? Roommates?",
+                    "Any recent changes at home?"
+                ]
+            },
+            {
+                main: "Is there anyone you feel afraid of, or anyone who is threatening you?",
+                prompts: [
+                    "Home? Work? School?",
+                    "Any recent arguments or conflicts?"
+                ]
+            },
+            // Control and Willingness
+            {
+                main: "Have you done anything to try to keep yourself safe?",
+                prompts: [
+                    "Have you tried anything today that helped calm you down? If yes, what?",
+                    "Have you reached out to anyone? If yes who, did it help?",
+                    "Do you have your own strategies that usually help? If yes, what?"
+                ]
+            },
+            {
+                main: "Do you feel able to make decisions for yourself right now?",
+                prompts: [
+                    "Do you feel clear-headed or confused?",
+                    "Do things feel real or unreal?"
+                ]
+            },
+            {
+                main: "Do you think you need help right now?",
+                prompts: [
+                    "Why not?",
+                    "Why? And what help?"
+                ]
+            },
+            {
+                main: "Are you willing to come to the hospital with us so we can help keep you safe?",
+                prompts: [
+                    "Do you feel you need support right now?",
+                    "Do you want someone to help you stay safe tonight?"
+                ]
+            },
+            {
+                main: "If refusing transport: Do you feel you can keep yourself safe if you stay here?",
+                prompts: [
+                    "Do you have someone staying with you?",
+                    "Would you be alone?",
+                    "What supports have you got in place?"
+                ]
+            },
+            // Medical History
+            {
+                main: "Do you have any medical conditions?",
+                prompts: [
+                    "Heart, diabetes, thyroid, chronic pain, recent diagnoses, seizures?"
+                ]
+            },
+            {
+                main: "Have you ever been admitted to hospital for anything?",
+                prompts: [
+                    "What? When? How long for?",
+                    "ICU? Intubated?"
+                ]
+            },
+            {
+                main: "What medications are you taking?",
+                prompts: [
+                    "Do you take them regularly?",
+                    "Have you missed any recently?",
+                    "Any recent medication changes?",
+                    "This includes OTC and seasonal allergy medication"
+                ]
+            },
+            {
+                main: "Have you used alcohol, cannabis, or other non-prescribed substances in the past 24 hours?",
+                prompts: [
+                    "What, when, how much, how frequently?",
+                    "Withdrawal risks?",
+                    "Is this a common pattern or new pattern?",
+                    "Has it interacted with medications in the past?",
+                    "Do you feel like the substance you used is affecting how you feel right now?",
+                    "Have you been trying to cut back and found it hard recently?"
+                ]
+            },
+            {
+                main: "Do you have any allergies?",
+                prompts: [
+                    "Medications, animals, food?"
+                ]
+            },
+            {
+                main: "Any new or worsening medical conditions recently?",
+                prompts: [
+                    "Recent infections, head injuries?"
+                ]
+            }
+        ];
+
+        // SECTION 2: CAPACITY ASSESSMENT (4 Pillar Capacity Exam)
+        const section2Questions = [
+            {
+                main: "UNDERSTAND (the situation): Can you explain in your own words what's happening today?",
+                prompts: [
+                    "What you're checking:",
+                    "• Do they grasp the reason EMS is present?",
+                    "• Do they describe the events accurately?",
+                    "• Do they know why care/transport is being recommended?",
+                    "",
+                    "Capacity fails here if:",
+                    "• They cannot state why EMS is there",
+                    "• Their explanation is completely inconsistent with reality",
+                    "• They are disoriented or delirious to the point of being unable to summarise the situation"
+                ]
+            },
+            {
+                main: "APPRECIATE (the risks): What could happen if you choose to stay home instead of going to hospital?",
+                prompts: [
+                    "What are the risks to your health if we don't assess or treat this?",
+                    "",
+                    "What you're checking:",
+                    "• Do they recognise that THEIR situation carries possible harm?",
+                    "• Can they connect the risk to themselves (e.g., 'I could get worse,' 'I could die,' etc.)",
+                    "• Do they understand that you, as a healthcare provider, believe the risk is real?",
+                    "",
+                    "Capacity fails here if:",
+                    "• They deny the existence of any risk despite clear evidence",
+                    "• They show psychotic lack of insight ('I'm immortal,' 'God will save me,' 'It's a conspiracy')",
+                    "• They believe consequences only apply to others but not themselves"
+                ]
+            },
+            {
+                main: "REASON (Understanding of the Consequences): If that happened, if you died or became unconscious, what would that mean for you?",
+                prompts: [
+                    "What does that outcome mean in your mind?",
+                    "",
+                    "What you're checking:",
+                    "• If they understand death is permanent",
+                    "• If they understand disability, deterioration, brain injury, etc., are possible",
+                    "• If they can compare risks vs benefits in a coherent way",
+                    "",
+                    "Capacity fails here if:",
+                    "• They cannot reason through consequences",
+                    "• Responses show magical thinking, delusion, or extreme impairment",
+                    "• They contradict themselves repeatedly"
+                ]
+            },
+            {
+                main: "COMMUNICATE (a Consistent Choice): Now that we've talked about what's happening and the risks, what do you want to do?",
+                prompts: [
+                    "What you're checking:",
+                    "• Are they able to express a choice?",
+                    "• Is the choice consistent moment to moment?",
+                    "• Is the choice aligned with the information they just understood?",
+                    "",
+                    "Capacity fails here if:",
+                    "• They flip repeatedly ('I want to go—no I don't—yes I do—no I don't')",
+                    "• They cannot provide a clear answer",
+                    "• They show thought blocking or severe mental status impairment",
+                    "• They agree to transport but try to flee or sabotage it (inconsistency)"
+                ]
+            }
+        ];
+
+        // SECTION 3: CLINICAL OBSERVATIONS (Medic Observations - not questions asked to patient)
+        const section3Questions = [
+            {
+                main: "Appearance",
+                prompts: [
+                    "Document: Grooming, weather-appropriate clothing"
+                ]
+            },
+            {
+                main: "Behaviour",
+                prompts: [
+                    "Document: Calm, agitated, withdrawn, bizarre, responding to internal stimuli"
+                ]
+            },
+            {
+                main: "Speech",
+                prompts: [
+                    "Document: Slow/soft (depression), rapid/pressured (mania), confused"
+                ]
+            },
+            {
+                main: "Affect",
+                prompts: [
+                    "Document: Flat, tearful, angry, inappropriate to situation"
+                ]
+            },
+            {
+                main: "Thought",
+                prompts: [
+                    "Document: Logical vs disorganised",
+                    "Thought content"
+                ]
+            },
+            {
+                main: "Delusions",
+                prompts: [
+                    "Document: Grandiose, paranoid, referential (TV messages, etc.)"
+                ]
+            },
+            {
+                main: "Abnormal motor activity",
+                prompts: [
+                    "Document: Rapid movements, twitching, over stimulated"
+                ]
+            },
+            {
+                main: "Attitude",
+                prompts: [
+                    "Document: Relaxed, calm, blasé, angry, aggressive"
+                ]
+            },
+            {
+                main: "Judgement",
+                prompts: [
+                    "Document: Showing well-structured judgement and understanding"
+                ]
+            }
+        ];
+
+        // SECTION 4: EXTENDED ASSESSMENT (Psychiatric History & Detailed Assessment)
+        const section4Questions = [
+            // Psychiatric History
+            {
+                main: "Have you ever been diagnosed with a mental health condition?",
+                prompts: [
+                    "Depression, anxiety, bipolar, PTSD?",
+                    "Something a doctor or therapist told you?"
+                ]
+            },
+            {
+                main: "Have you seen mental health professionals before?",
+                prompts: [
+                    "Who, when, how long for, currently seeing them, when did you stop?"
+                ]
+            },
+            {
+                main: "Have you ever been admitted to hospital for mental health reasons?",
+                prompts: [
+                    "Recently or years ago?",
+                    "Voluntary or involuntary?"
+                ]
+            },
+            {
+                main: "Are you taking any medications for your mental health right now?",
+                prompts: [
+                    "Do you feel they're helping?",
+                    "Any side effects making things worse?"
+                ]
+            },
+            {
+                main: "Have your medications changed recently?",
+                prompts: [
+                    "Dose changes?",
+                    "Stopped suddenly?",
+                    "Ran out?"
+                ]
+            },
+            // Depression / Mood
+            {
+                main: "How has your mood been recently?",
+                prompts: [
+                    "Sad? Numb? Anxious? Irritable? Overwhelmed?"
+                ]
+            },
+            {
+                main: "Have you lost interest in things you usually enjoy?",
+                prompts: [
+                    "Music, friends, hobbies, gaming, going out?"
+                ]
+            },
+            {
+                main: "How has your sleep been?",
+                prompts: [
+                    "Trouble falling asleep? Staying asleep? Oversleeping?"
+                ]
+            },
+            {
+                main: "How has your appetite been?",
+                prompts: [
+                    "Eating more? Less? Not at all?"
+                ]
+            },
+            {
+                main: "How is your energy compared to normal?",
+                prompts: [
+                    "Low energy? Fatigued? Hard to get out of bed?"
+                ]
+            },
+            {
+                main: "How is your ability to concentrate right now?",
+                prompts: [
+                    "Trouble focusing? Forgetful? Mind racing?"
+                ]
+            },
+            {
+                main: "Have you been feeling hopeless about the future?",
+                prompts: [
+                    "Feeling like things won't improve?"
+                ]
+            },
+            // ADL's and Functioning
+            {
+                main: "Have you been able to manage your day-to-day tasks?",
+                prompts: [
+                    "Showering, meals, school/work attendance?"
+                ]
+            },
+            {
+                main: "Have you been withdrawing from friends or family?",
+                prompts: [
+                    "Not replying to messages?",
+                    "Staying in your room?"
+                ]
+            },
+            {
+                main: "How has work or school been affected?",
+                prompts: [
+                    "Falling behind? Missing days?"
+                ]
+            },
+            {
+                main: "What do you feel you need most right now to help keep yourself safe?",
+                prompts: [
+                    "Someone to talk to?",
+                    "A safe place?",
+                    "Medical help?",
+                    "Support from family?"
+                ]
+            },
+            {
+                main: "Has your mood been very low or up-and-down lately?",
+                prompts: []
+            },
+            {
+                main: "Have you been going to work/school?",
+                prompts: []
+            },
+            // Anxiety / Panic / Repetitive Thoughts
+            {
+                main: "Have you been feeling constantly worried or on edge?",
+                prompts: [
+                    "Restless? Overwhelmed? Tight chest?"
+                ]
+            },
+            {
+                main: "Have you had panic episodes recently?",
+                prompts: [
+                    "Sudden fear? Heart racing? Short breath?",
+                    "When, how many, how long did they last, how did you calm down?"
+                ]
+            },
+            {
+                main: "Are you having thoughts that feel intrusive or out of your control?",
+                prompts: [
+                    "Intrusive or repetitive thoughts"
+                ]
+            },
+            // Psychosis / Perceptual Disturbance
+            {
+                main: "Are you hearing or seeing things that others don't seem to notice?",
+                prompts: [
+                    "Voices? Shadows? Visual distortions?"
+                ]
+            },
+            {
+                main: "Do you feel like anyone is watching you or trying to harm you?",
+                prompts: [
+                    "People following you? Messages in TV or radio?"
+                ]
+            },
+            {
+                main: "Are these experiences distressing to you?",
+                prompts: [
+                    "Frightening? Confusing? Distracting?"
+                ]
+            },
+            // Mania Screening
+            {
+                main: "Have you been sleeping much less than usual without feeling tired?",
+                prompts: [
+                    "3–4 hours sleep?",
+                    "No fatigue?"
+                ]
+            },
+            {
+                main: "Have you felt unusually energetic or wired lately?",
+                prompts: [
+                    "Feels like you're going nonstop?"
+                ]
+            },
+            {
+                main: "Has your thinking or speech been faster than normal?",
+                prompts: [
+                    "People can't keep up with what you're saying?"
+                ]
+            },
+            {
+                main: "Have you been taking more risks than usual?",
+                prompts: [
+                    "Spending, impulsive choices, unsafe behaviours?"
+                ]
+            }
+        ];
+
+        // Combine all sections
+        const allSections = [
+            { title: "Section 1: Initial Assessment", questions: section1Questions },
+            { title: "Section 2: Capacity Assessment", questions: section2Questions },
+            { title: "Section 3: Clinical Observations", questions: section3Questions },
+            { title: "Section 4: Extended Assessment", questions: section4Questions }
+        ];
+
+        // Flatten for main question array
+        const sampleQuestions = [
+            ...section1Questions.map(q => q.main),
+            ...section2Questions.map(q => q.main),
+            ...section3Questions.map(q => q.main),
+            ...section4Questions.map(q => q.main)
+        ];
+
+        const allQuestionData = [
+            ...section1Questions,
+            ...section2Questions,
+            ...section3Questions,
+            ...section4Questions
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let currentReportType = '';
+        let currentReportContent = '';
+
+        function initializeAssessment() {
+            const container = document.getElementById('questionsContainer');
+            const nav = document.getElementById('questionNav');
+            
+            container.innerHTML = '';
+            nav.innerHTML = '';
+
+            sampleQuestions.forEach((question, index) => {
+                const questionData = allQuestionData[index];
+                
+                // Determine which section this question belongs to
+                let sectionInfo = "";
+                let questionInSection = index;
+                if (index < section1Questions.length) {
+                    sectionInfo = "Section 1: Initial Assessment";
+                    questionInSection = index;
+                } else if (index < section1Questions.length + section2Questions.length) {
+                    sectionInfo = "Section 2: Capacity Assessment";
+                    questionInSection = index - section1Questions.length;
+                } else if (index < section1Questions.length + section2Questions.length + section3Questions.length) {
+                    sectionInfo = "Section 3: Clinical Observations";
+                    questionInSection = index - section1Questions.length - section2Questions.length;
+                } else {
+                    sectionInfo = "Section 4: Extended Assessment";
+                    questionInSection = index - section1Questions.length - section2Questions.length - section3Questions.length;
+                }
+                
+                // Create question card
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                if (index === 0) card.classList.add('active');
+                
+                let promptsHtml = '';
+                if (questionData.prompts && questionData.prompts.length > 0) {
+                    promptsHtml = '<div class="question-prompts">';
+                    questionData.prompts.forEach(prompt => {
+                        promptsHtml += `<div class="prompt-item">${prompt}</div>`;
+                    });
+                    promptsHtml += '</div>';
+                }
+                
+                card.innerHTML = `
+                    <div class="question-number">${sectionInfo} - Q${questionInSection + 1}</div>
+                    <div class="question-text">${question}</div>
+                    ${promptsHtml}
+                    <textarea 
+                        class="answer-input" 
+                        id="answer-${index}"
+                        placeholder="Document patient response and clinical observations..."
+                        data-question-index="${index}"
+                    ></textarea>
+                `;
+                container.appendChild(card);
+
+                // Create nav item
+                const navItem = document.createElement('div');
+                navItem.className = 'question-nav-item';
+                navItem.textContent = `Q${index + 1}`;
+                navItem.onclick = () => goToQuestion(index);
+                nav.appendChild(navItem);
+
+                // Add input listener
+                const textarea = card.querySelector('textarea');
+                textarea.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.questionIndex);
+                    answers[idx] = e.target.value;
+                    updateQuestionNav();
+                });
+            });
+
+            updateQuestionNav();
+        }
+
+        function startAssessment() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('assessmentScreen').style.display = 'block';
+            document.getElementById('homeBtn').style.display = 'flex';
+            initializeAssessment();
+            updateProgress();
+        }
+
+        function goHome() {
+            // Check if there are any answers
+            const hasAnswers = Object.keys(answers).length > 0;
+            
+            if (hasAnswers) {
+                const confirmLeave = confirm('Warning: All assessment data will be lost. Are you sure you want to return to the home screen?');
+                if (!confirmLeave) {
+                    return;
+                }
+            }
+            
+            // Reset everything
+            answers = {};
+            currentQuestion = 0;
+            
+            // Hide assessment, show welcome
+            document.getElementById('assessmentScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            document.getElementById('homeBtn').style.display = 'none';
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < sampleQuestions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function goToQuestion(index) {
+            currentQuestion = index;
+            showQuestion(currentQuestion);
+        }
+
+        function goToSection(sectionIndex) {
+            let targetQuestion = 0;
+            
+            if (sectionIndex === 0) {
+                targetQuestion = 0;
+            } else if (sectionIndex === 1) {
+                targetQuestion = section1Questions.length;
+            } else if (sectionIndex === 2) {
+                targetQuestion = section1Questions.length + section2Questions.length;
+            } else if (sectionIndex === 3) {
+                targetQuestion = section1Questions.length + section2Questions.length + section3Questions.length;
+            }
+            
+            currentQuestion = targetQuestion;
+            showQuestion(currentQuestion);
+        }
+
+        function showQuestion(index) {
+            const cards = document.querySelectorAll('.question-card');
+            cards.forEach((card, i) => {
+                card.classList.toggle('active', i === index);
+            });
+
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').textContent = index === sampleQuestions.length - 1 ? 'Finish' : 'Next →';
+            
+            // Update section navigation highlighting
+            const sectionBtns = document.querySelectorAll('.section-nav-btn');
+            sectionBtns.forEach(btn => btn.classList.remove('active'));
+            
+            let activeSectionBtn = 0;
+            if (index >= section1Questions.length + section2Questions.length + section3Questions.length) {
+                activeSectionBtn = 3;
+            } else if (index >= section1Questions.length + section2Questions.length) {
+                activeSectionBtn = 2;
+            } else if (index >= section1Questions.length) {
+                activeSectionBtn = 1;
+            } else {
+                activeSectionBtn = 0;
+            }
+            
+            if (sectionBtns[activeSectionBtn]) {
+                sectionBtns[activeSectionBtn].classList.add('active');
+            }
+            
+            updateProgress();
+            updateQuestionNav();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / sampleQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateQuestionNav() {
+            const navItems = document.querySelectorAll('.question-nav-item');
+            navItems.forEach((item, index) => {
+                item.classList.toggle('active', index === currentQuestion);
+                item.classList.toggle('answered', answers[index] && answers[index].trim() !== '');
+            });
+        }
+
+        function generateReport(type) {
+            currentReportType = type;
+            let title, content;
+
+            const timestamp = new Date().toLocaleString();
+
+            if (type === 'phone') {
+                title = 'Phone Triage Report';
+                content = generatePhoneReport(timestamp);
+            } else if (type === 'narrative') {
+                title = 'ePCR Narrative';
+                content = generateNarrativeReport(timestamp);
+            } else if (type === 'detailed') {
+                title = 'Detailed Hospital Report';
+                content = generateDetailedReport(timestamp);
+            }
+
+            currentReportContent = content;
+            document.getElementById('reportTitle').textContent = title;
+            document.getElementById('reportContent').textContent = content;
+            document.getElementById('reportModal').classList.add('active');
+        }
+
+        function generatePhoneReport(timestamp) {
+            let report = `EMS PHONE TRIAGE REPORT - MENTAL HEALTH
+Generated: ${timestamp}
+─────────────────────────────────────────────────────
+
+SITUATION SUMMARY:
+${answers[0] || 'Not documented'}
+
+CURRENT SAFETY STATUS:
+${answers[1] || 'Not documented'}
+
+IMMEDIATE ENVIRONMENTAL RISKS:
+${answers[2] || 'Not documented'}
+
+SELF-HARM IDEATION:
+${answers[3] || 'Not documented'}
+
+HARM TO OTHERS:
+${answers[4] || 'Not documented'}
+
+PRIOR ATTEMPTS:
+${answers[5] || 'Not documented'}
+
+CURRENT SUICIDAL THOUGHTS:
+${answers[6] || 'Not documented'}
+
+IMMEDIATE RISK LEVEL:
+${answers[7] || 'Not documented'}
+
+PROTECTIVE FACTORS:
+${answers[8] || 'Not documented'}
+
+PATIENT WILLINGNESS TO TRANSPORT:
+${answers[15] || 'Not documented'}
+
+SUBSTANCES (24hrs):
+${answers[18] || 'Not documented'}
+
+─────────────────────────────────────────────────────
+END OF TRIAGE REPORT`;
+
+            return report;
+        }
+
+        function generateNarrativeReport(timestamp) {
+            let report = `ePCR NARRATIVE - Mental Health Assessment
+Generated: ${timestamp}
+─────────────────────────────────────────────────────
+
+`;
+
+            const answeredQuestions = Object.keys(answers).filter(key => answers[key] && answers[key].trim() !== '');
+            
+            if (answeredQuestions.length === 0) {
+                report += 'Responded to mental health call. Assessment not completed at time of documentation.';
+            } else {
+                report += 'Responded to scene for mental health evaluation. ';
+                
+                // Situation and history
+                if (answers[0]) {
+                    report += `Patient reported the following: ${answers[0]} `;
+                }
+                
+                // Safety concerns
+                if (answers[1]) {
+                    report += `Regarding current safety, patient states: ${answers[1]} `;
+                }
+                
+                if (answers[2]) {
+                    report += `Environmental safety assessment: ${answers[2]} `;
+                }
+                
+                // Harm risk
+                if (answers[3]) {
+                    report += `Self-harm assessment: ${answers[3]} `;
+                }
+                
+                if (answers[4]) {
+                    report += `Harm to others assessment: ${answers[4]} `;
+                }
+                
+                if (answers[5]) {
+                    report += `History of prior attempts: ${answers[5]} `;
+                }
+                
+                if (answers[6] || answers[7]) {
+                    report += `Current suicidal ideation status: ${answers[6] || ''} ${answers[7] || ''} `;
+                }
+                
+                // Protective factors
+                if (answers[8]) {
+                    report += `Protective factors identified: ${answers[8]} `;
+                }
+                
+                // Medical and social context
+                if (answers[11]) {
+                    report += `Recent life stressors: ${answers[11]} `;
+                }
+                
+                if (answers[16]) {
+                    report += `Medical conditions: ${answers[16]} `;
+                }
+                
+                if (answers[17]) {
+                    report += `Current medications: ${answers[17]} `;
+                }
+                
+                if (answers[18]) {
+                    report += `Substance use (24hrs): ${answers[18]} `;
+                }
+                
+                // Capacity and transport
+                if (answers[14]) {
+                    report += `Decision-making capacity: ${answers[14]} `;
+                }
+                
+                if (answers[15]) {
+                    report += `Transport willingness: ${answers[15]} `;
+                }
+            }
+
+            report += '\n\n─────────────────────────────────────────────────────\nEND OF NARRATIVE';
+            return report;
+        }
+
+        function generateDetailedReport(timestamp) {
+            let report = `═══════════════════════════════════════════════════════
+EMS MENTAL HEALTH ASSESSMENT - DETAILED REPORT
+COMPREHENSIVE 4-SECTION ASSESSMENT
+═══════════════════════════════════════════════════════
+
+Generated: ${timestamp}
+
+This report contains all questions asked and responses documented
+during the complete mental health assessment.
+
+
+`;
+
+            // Section 1: Initial Assessment
+            report += `SECTION 1: INITIAL ASSESSMENT (${section1Questions.length} questions)
+═══════════════════════════════════════════════════════
+
+`;
+            section1Questions.forEach((q, i) => {
+                report += `[Q${(i + 1).toString().padStart(2, '0')}] ${q.main}\n`;
+                if (q.prompts && q.prompts.length > 0) {
+                    report += `     Follow-up prompts:\n`;
+                    q.prompts.forEach(prompt => {
+                        report += `     ${prompt}\n`;
+                    });
+                }
+                report += `─────────────────────────────────────────────────────\n`;
+                report += `${answers[i] || '[No response documented]'}\n\n`;
+            });
+
+            // Section 2: Capacity Assessment
+            const s2Start = section1Questions.length;
+            report += `\n\nSECTION 2: CAPACITY ASSESSMENT (${section2Questions.length} questions)
+4 Pillar Capacity Examination
+═══════════════════════════════════════════════════════
+
+`;
+            section2Questions.forEach((q, i) => {
+                const globalIdx = s2Start + i;
+                report += `[Q${(i + 1).toString().padStart(2, '0')}] ${q.main}\n`;
+                if (q.prompts && q.prompts.length > 0) {
+                    report += `     Assessment criteria:\n`;
+                    q.prompts.forEach(prompt => {
+                        report += `     ${prompt}\n`;
+                    });
+                }
+                report += `─────────────────────────────────────────────────────\n`;
+                report += `${answers[globalIdx] || '[No response documented]'}\n\n`;
+            });
+
+            // Section 3: Clinical Observations
+            const s3Start = s2Start + section2Questions.length;
+            report += `\n\nSECTION 3: CLINICAL OBSERVATIONS (${section3Questions.length} items)
+Medic Documentation
+═══════════════════════════════════════════════════════
+
+`;
+            section3Questions.forEach((q, i) => {
+                const globalIdx = s3Start + i;
+                report += `[${q.main}]\n`;
+                if (q.prompts && q.prompts.length > 0) {
+                    q.prompts.forEach(prompt => {
+                        report += `     ${prompt}\n`;
+                    });
+                }
+                report += `─────────────────────────────────────────────────────\n`;
+                report += `${answers[globalIdx] || '[No observations documented]'}\n\n`;
+            });
+
+            // Section 4: Extended Assessment
+            const s4Start = s3Start + section3Questions.length;
+            report += `\n\nSECTION 4: EXTENDED ASSESSMENT (${section4Questions.length} questions)
+Psychiatric History & Detailed Evaluation
+═══════════════════════════════════════════════════════
+
+`;
+            section4Questions.forEach((q, i) => {
+                const globalIdx = s4Start + i;
+                report += `[Q${(i + 1).toString().padStart(2, '0')}] ${q.main}\n`;
+                if (q.prompts && q.prompts.length > 0) {
+                    report += `     Follow-up prompts:\n`;
+                    q.prompts.forEach(prompt => {
+                        report += `     ${prompt}\n`;
+                    });
+                }
+                report += `─────────────────────────────────────────────────────\n`;
+                report += `${answers[globalIdx] || '[No response documented]'}\n\n`;
+            });
+
+            report += `\n═══════════════════════════════════════════════════════
+END OF COMPREHENSIVE ASSESSMENT REPORT
+═══════════════════════════════════════════════════════`;
+
+            return report;
+        }
+
+        function closeModal() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        function copyReport() {
+            navigator.clipboard.writeText(currentReportContent).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function downloadReport() {
+            const filename = `EMS_MH_Assessment_${currentReportType}_${Date.now()}.txt`;
+            const blob = new Blob([currentReportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('reportModal').addEventListener('click', (e) => {
+            if (e.target.id === 'reportModal') {
+                closeModal();
+            }
+        });
+
+        // Warn before leaving page if there are answers
+        window.addEventListener('beforeunload', (e) => {
+            if (Object.keys(answers).length > 0) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved assessment data. All data will be permanently lost if you leave.';
+                return e.returnValue;
+            }
+        });
+    </script>
+</body>
+</html>
